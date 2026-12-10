@@ -10,6 +10,16 @@ enum Opcode {
         this.operandBits = operandBits;
     }
 
+    static Opcode fromCode(int code) {
+        return switch (code) {
+            case 4 -> PUSH;
+            case 1 -> LOAD;
+            case 3 -> STORE;
+            case 5 -> SHR;
+            default -> throw new IllegalArgumentException("unknown opcode: " + code);
+        };
+    }
+
     int maxOperand() {
         return (1 << operandBits) - 1;
     }

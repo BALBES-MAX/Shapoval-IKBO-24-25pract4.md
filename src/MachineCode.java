@@ -21,6 +21,16 @@ final class MachineCode {
         return binary;
     }
 
+    static Instruction decode(int word) {
+        int opcodeMask = (1 << Opcode.OPCODE_BITS) - 1;
+        Opcode opcode = Opcode.fromCode(word & opcodeMask);
+        int operand = word >>> Opcode.OPCODE_BITS;
+        if (operand > opcode.maxOperand()) {
+            throw new IllegalArgumentException("nonzero reserved bits for " + opcode);
+        }
+        return new Instruction(opcode, operand);
+    }
+
     static void printBytes(byte[] binary) {
         for (int i = 0; i < binary.length; i += INSTRUCTION_SIZE) {
             System.out.printf("0x%02X, 0x%02X, 0x%02X%n",
