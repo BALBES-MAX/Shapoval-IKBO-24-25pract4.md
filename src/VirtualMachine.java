@@ -31,6 +31,10 @@ final class VirtualMachine {
         return memory[checkedAddress(address)];
     }
 
+    void write(int address, int value) {
+        memory[checkedAddress(address)] = value;
+    }
+
     private static int checkedAddress(long address) {
         if (address < 0 || address >= MEMORY_SIZE) {
             throw new IllegalArgumentException("memory address out of range: " + address);
@@ -56,10 +60,16 @@ final class VirtualMachine {
             case LOAD -> stack.push(read((long) pop() + instruction.operand()));
             case STORE -> {
                 int value = pop();
-                memory[checkedAddress(pop())] = value;
+                write(pop(), value);
             }
-            case SHR -> throw new IllegalStateException("SHR is not implemented yet");
+            case SHR -> shiftRight();
         }
+    }
+
+    private void shiftRight() {
+        int value = pop();
+        int amount = pop();
+        write(pop(), value >> amount);
     }
 
     private int pop() {

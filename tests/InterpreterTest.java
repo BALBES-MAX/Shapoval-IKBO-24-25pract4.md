@@ -5,11 +5,21 @@ import java.util.List;
 public final class InterpreterTest {
     public static void main(String[] args) throws Exception {
         checkMemory("copy", 1100, 7, 11, 42);
+        checkMemory("shift", 1200, 5);
+        checkSignedShift();
         var machine = new VirtualMachine(MachineCode.encode(Assembler.parse(List.of(
                 "PUSH,1100", "PUSH,0", "LOAD,0", "STORE"))));
         machine.run();
         equal(100, machine.read(1100), "reading the first instruction byte as data");
         System.out.println("InterpreterTest: OK");
+    }
+
+    private static void checkSignedShift() {
+        var machine = new VirtualMachine(MachineCode.encode(Assembler.parse(List.of(
+                "PUSH,1200", "PUSH,2", "PUSH,1300", "LOAD,0", "SHR"))));
+        machine.write(1300, -20);
+        machine.run();
+        equal(-5, machine.read(1200), "arithmetic shift preserves the sign");
     }
 
     private static void checkMemory(String fixture, int start, int... expected) throws Exception {
