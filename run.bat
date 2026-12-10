@@ -11,7 +11,7 @@ if errorlevel 1 exit /b 1
 if /i "%~1"=="build" exit /b 0
 if /i "%~1"=="test" goto test
 if /i "%~1"=="assemble" goto assemble
-echo Usage: run.bat build ^| test ^| assemble ^<source.csv^> ^<output.bin^> [--test]
+echo Usage: run.bat build ^| test ^| assemble ^<source.csv^> ^<output.bin^> [--test^|--fields]
 exit /b 1
 :test
 "%JAVA%" -cp build AssemblerTest

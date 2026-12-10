@@ -1,3 +1,4 @@
+import java.util.HexFormat;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
@@ -8,6 +9,8 @@ public final class AssemblerTest {
         var fields = program.stream().map(Instruction::fields).toList();
         check(fields.equals(List.of("A=4, B=291", "A=1, B=600", "A=3", "A=5")), fields.toString());
         check(Assembler.parse(List.of("# ignored", "", "load,65535")).size() == 1, "CSV comments");
+        var hex = HexFormat.of().withUpperCase();
+        check(hex.formatHex(MachineCode.encode(program)).equals("1C0900C11200030000050000"), "machine bytes");
         rejects("PUSH,524288");
         rejects("LOAD,65536");
         rejects("STORE,");

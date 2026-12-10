@@ -19,13 +19,23 @@ public final class Assembler {
     }
 
     private static void run(String[] args) throws IOException {
-        if (args.length != 2 && !(args.length == 3 && args[2].equals("--test"))) {
-            throw new IllegalArgumentException("Usage: Assembler <source.csv> <output.bin> [--test]");
+        if (args.length < 2 || args.length > 3 || (args.length == 3 && !isMode(args[2]))) {
+            throw new IllegalArgumentException("Usage: Assembler <source.csv> <output.bin> [--test|--fields]");
         }
         List<Instruction> program = parse(Files.readAllLines(Path.of(args[0])));
-        if (args.length == 3) {
+        byte[] binary = MachineCode.encode(program);
+        Files.write(Path.of(args[1]), binary);
+        if (args.length == 3 && args[2].equals("--fields")) {
             program.forEach(instruction -> System.out.println(instruction.fields()));
         }
+        if (args.length == 3 && args[2].equals("--test")) {
+            MachineCode.printBytes(binary);
+        }
+        System.out.println("Instructions: " + program.size());
+    }
+
+    private static boolean isMode(String mode) {
+        return mode.equals("--test") || mode.equals("--fields");
     }
 
     static List<Instruction> parse(List<String> lines) {
