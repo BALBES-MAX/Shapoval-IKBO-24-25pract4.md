@@ -3,6 +3,8 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 public final class Interpreter {
+    private static final int REQUIRED_ARGUMENTS = 4;
+
     private Interpreter() {
     }
 
@@ -16,7 +18,7 @@ public final class Interpreter {
     }
 
     private static void run(String[] args) throws IOException {
-        if (args.length != 4) {
+        if (args.length != REQUIRED_ARGUMENTS) {
             throw new IllegalArgumentException("Usage: Interpreter <program.bin> <dump.json> <start> <end>");
         }
         int start = Integer.parseInt(args[2]);

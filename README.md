@@ -60,3 +60,41 @@ Get-Content build/shift.json
 ~~~
 
 По адресу 1200 должен получиться результат 5.
+
+## Поэлементный сдвиг двух векторов
+
+В каждом файле из examples десять элементов A занимают адреса 2000–2009, а десять элементов B
+занимают 2010–2019. Программа записывает A[i] >> B[i] по исходному адресу A[i].
+В CSV блок обработки элемента повторяется десять раз, так как в УВМ нет переходов.
+
+~~~powershell
+foreach ($n in 1..3) {
+    .\run.bat assemble "examples/vector-$n.csv" "build/vector-$n.bin"
+    .\run.bat interpret "build/vector-$n.bin" "build/vector-$n.json" 2000 2009
+    Get-Content "build/vector-$n.json"
+}
+~~~
+
+| Программа | Ожидаемые значения по адресам 2000–2009 |
+| --- | --- |
+| vector-1.csv | 160, 32, 63, 0, 8, 31, 3, 9, 1, 0 |
+| vector-2.csv | 0, 1, 1, 1, 1, 1, 0, 0, 0, 0 |
+| vector-3.csv | 1, 2, 2, 1, 1, 1, 1, 1, 1, 0 |
+
+## Запуск в IntelliJ IDEA
+
+1. Откройте корневую папку проекта через File → Open и выберите JDK 17 или новее в Project Structure.
+2. В дереве проекта пометьте src как Sources Root. Для запуска тестов из IDE пометьте tests как Test Sources Root.
+3. В терминале из корня выполните .\run.bat build, чтобы создать папку build.
+4. В Run → Edit Configurations создайте конфигурации Application для Assembler и Interpreter.
+   У обеих рабочая папка проекта. Запускайте Assembler перед Interpreter.
+
+| Main class | Program arguments |
+| --- | --- |
+| Assembler | examples/vector-1.csv build/vector-1.bin --test |
+| Interpreter | build/vector-1.bin build/vector-1.json 2000 2009 |
+
+Для запуска скрипта из терминала java и javac должны быть в PATH или доступен JAVA_HOME.
+Подробности настроек IDE приведены в [документации JetBrains][idea].
+
+[idea]: https://www.jetbrains.com/help/idea/run-debug-configuration-java-application.html

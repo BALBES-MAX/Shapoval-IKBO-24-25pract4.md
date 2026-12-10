@@ -6,6 +6,9 @@ import java.util.List;
 import java.util.Locale;
 
 public final class Assembler {
+    private static final int REQUIRED_ARGUMENTS = 2;
+    private static final int MODE_INDEX = REQUIRED_ARGUMENTS;
+
     private Assembler() {
     }
 
@@ -19,16 +22,20 @@ public final class Assembler {
     }
 
     private static void run(String[] args) throws IOException {
-        if (args.length < 2 || args.length > 3 || (args.length == 3 && !isMode(args[2]))) {
+        if (args.length < REQUIRED_ARGUMENTS || args.length > REQUIRED_ARGUMENTS + 1) {
             throw new IllegalArgumentException("Usage: Assembler <source.csv> <output.bin> [--test|--fields]");
+        }
+        String mode = args.length > MODE_INDEX ? args[MODE_INDEX] : "";
+        if (!mode.isEmpty() && !isMode(mode)) {
+            throw new IllegalArgumentException("unknown mode: " + mode);
         }
         List<Instruction> program = parse(Files.readAllLines(Path.of(args[0])));
         byte[] binary = MachineCode.encode(program);
         Files.write(Path.of(args[1]), binary);
-        if (args.length == 3 && args[2].equals("--fields")) {
+        if (mode.equals("--fields")) {
             program.forEach(instruction -> System.out.println(instruction.fields()));
         }
-        if (args.length == 3 && args[2].equals("--test")) {
+        if (mode.equals("--test")) {
             MachineCode.printBytes(binary);
         }
         System.out.println("Instructions: " + program.size());
